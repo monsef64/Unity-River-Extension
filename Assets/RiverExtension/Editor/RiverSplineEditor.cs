@@ -223,7 +223,7 @@ namespace RiverExtension.Editor
             }
             EditorGUILayout.EndHorizontal();
 
-            if (GUILayout.Button("Add RiverWater (SSR) Component"))
+            if (GUILayout.Button("Add RiverWater Component"))
             {
                 Undo.RecordObject(spline.gameObject, "Add RiverWater");
                 if (spline.GetComponent<RiverWater>() == null) spline.gameObject.AddComponent<RiverWater>();
@@ -231,7 +231,7 @@ namespace RiverExtension.Editor
 
             EditorGUILayout.HelpBox(
                 "Scene view: click a point to select it, drag to move it, drag the green side handle to change width. " +
-                "The water shader does true screen-space reflections (BRP only) — see Window > River Creator.",
+                "The water shader is lightweight (planar reflection + sky, no ray-marching) — see Window > River Creator.",
                 MessageType.Info);
         }
     }

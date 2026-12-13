@@ -8,7 +8,7 @@ namespace RiverExtension
     /// </summary>
     public static class RiverMaterialFactory
     {
-        public const string WaterShaderName = "RiverExtension/River Water SSR (BRP)";
+        public const string WaterShaderName = "RiverExtension/River Water (BRP)";
         public const string BankShaderName = "RiverExtension/River Bank (BRP)";
 
         public static Material CreateWaterMaterial()
@@ -30,8 +30,7 @@ namespace RiverExtension
             mat.SetFloat("_ReflectionIntensity", 1f);
             mat.SetFloat("_Opacity", 0.92f);
             mat.SetFloat("_DepthFade", 2.5f);
-            mat.SetFloat("_SSRSteps", 32f);
-            mat.SetFloat("_SSRMaxDistance", 40f);
+            mat.SetFloat("_UsePlanarReflection", 0f);
             return mat;
         }
 
