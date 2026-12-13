@@ -1,6 +1,6 @@
 {
   "name": "com.monsef64.river-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "River Extension",
   "description": "Spline-based river tool with adjustable control points, procedural water and bank meshes, and a Built-in Render Pipeline (BRP) screen-space reflection water shader.",
   "unity": "2022.3",

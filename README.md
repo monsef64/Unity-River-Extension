@@ -33,7 +33,7 @@ Or add it directly to `Packages/manifest.json`:
 }
 ```
 
-Append `#main` (or a release tag such as `#v1.0.0`) to pin a revision.
+Append `#main` (or a release tag such as `#v1.0.1`) to pin a revision.
 
 To run the package's tests, also add to `manifest.json`:
 
