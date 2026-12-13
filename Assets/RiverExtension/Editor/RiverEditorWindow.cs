@@ -156,7 +156,8 @@ namespace RiverExtension.Editor
             RiverMaterialFactory.EnsureDefaultMaterials(spline);
             go.AddComponent<RiverWater>();
             Selection.activeGameObject = go;
-            SceneView.lastActiveSceneView.FrameSelected();
+            if (SceneView.lastActiveSceneView != null)
+                SceneView.lastActiveSceneView.FrameSelected();
         }
     }
 }

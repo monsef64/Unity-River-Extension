@@ -31,7 +31,7 @@ namespace RiverExtension.Editor
                 Vector3 worldPos = spline.transform.TransformPoint(point.position);
 
                 Handles.color = i == selectedIndex ? Color.yellow : Color.cyan;
-                if (Handles.Button(worldPos, Quaternion.identity, 0.35f, 0.6f, Handles.SphereCapFunction))
+                if (Handles.Button(worldPos, Quaternion.identity, 0.35f, 0.6f, Handles.SphereHandleCap))
                 {
                     selectedIndex = i;
                     Repaint();
@@ -65,12 +65,17 @@ namespace RiverExtension.Editor
                 Handles.color = Color.green;
                 Handles.DrawWireDisc(rightEdge, sideWorld, 0.25f);
                 EditorGUI.BeginChangeCheck();
-                float halfWidth = Handles.Slider(width * 0.5f, sideWorld, worldPos, Handles.SphereCapFunction, 0.1f);
+                Vector3 sliderStart = worldPos + sideWorld * (width * 0.5f);
+                float handleSize = HandleUtility.GetHandleSize(worldPos) * 0.15f;
+                Vector3 newSliderPos = Handles.Slider(sliderStart, sideWorld, handleSize, Handles.SphereHandleCap, 0.1f);
                 if (EditorGUI.EndChangeCheck())
                 {
                     Undo.RecordObject(spline, "Change River Width");
+                    // Slider is constrained to the side axis: signed distance from
+                    // the centre along that axis is the new half width.
+                    float newHalfWidth = Vector3.Dot(newSliderPos - worldPos, sideWorld);
                     var p = spline.controlPoints[i];
-                    p.width = Mathf.Max(0.2f, halfWidth * 2f);
+                    p.width = Mathf.Max(0.2f, newHalfWidth * 2f);
                     spline.controlPoints[i] = p;
                     spline.GenerateMesh();
                 }

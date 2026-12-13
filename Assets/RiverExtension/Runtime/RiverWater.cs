@@ -45,7 +45,7 @@ namespace RiverExtension
         private void OnEnable()
         {
             CacheRenderer();
-            if (usePlanarReflectionFallback) EnsureReflectionResources();
+            if (Application.isPlaying && usePlanarReflectionFallback) EnsureReflectionResources();
             EnsureDepthTexture();
         }
 
@@ -62,6 +62,19 @@ namespace RiverExtension
         private void Update()
         {
             EnsureDepthTexture();
+        }
+
+        private void LateUpdate()
+        {
+            // Render the planar reflection fallback once per frame. OnWillRenderObject
+            // cannot be used here: that message only reaches scripts on the GameObject
+            // that has the Renderer, while this component usually sits on the
+            // RiverSpline root object (renderer is on the "WaterMesh" child).
+            if (!Application.isPlaying) return;
+            if (!usePlanarReflectionFallback) return;
+            if (isRenderingReflection) return;
+            if (cachedRenderer != null && !cachedRenderer.isVisible) return;
+            RenderReflection();
         }
 
         private void CacheRenderer()
@@ -88,14 +101,6 @@ namespace RiverExtension
         }
 
         // ---- Planar reflection ---------------------------------------------
-
-        private void OnWillRenderObject()
-        {
-            if (!Application.isPlaying) return;
-            if (!usePlanarReflectionFallback) return;
-            if (isRenderingReflection) return;
-            RenderReflection();
-        }
 
         private void EnsureReflectionResources()
         {
@@ -124,15 +129,23 @@ namespace RiverExtension
         {
             if (reflectionCamera != null)
             {
-                Destroy(reflectionCamera.gameObject);
+                SafeDestroy(reflectionCamera.gameObject);
                 reflectionCamera = null;
             }
             if (reflectionTexture != null)
             {
                 reflectionTexture.Release();
-                Destroy(reflectionTexture);
+                SafeDestroy(reflectionTexture);
                 reflectionTexture = null;
             }
+        }
+
+        private static void SafeDestroy(Object obj)
+        {
+            if (obj == null) return;
+            // Destroy() throws in edit mode; pick the right one for the context.
+            if (Application.isPlaying) Destroy(obj);
+            else DestroyImmediate(obj);
         }
 
         private void RenderReflection()
@@ -164,6 +177,7 @@ namespace RiverExtension
             reflectionCamera.backgroundColor = main.backgroundColor;
             reflectionCamera.allowHDR = main.allowHDR;
             reflectionCamera.allowMSAA = main.allowMSAA;
+            reflectionCamera.renderingPath = main.renderingPath;
 
             bool wasRendererEnabled = cachedRenderer != null && cachedRenderer.enabled;
             if (cachedRenderer != null) cachedRenderer.enabled = false;
