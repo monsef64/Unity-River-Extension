@@ -25,7 +25,7 @@ namespace RiverExtension.Tests
             Assert.IsNotNull(data.bankMesh);
             Assert.Greater(data.waterMesh.vertexCount, 0);
             Assert.Greater(data.bankMesh.vertexCount, 0);
-            Assert.Greater(data.waterMesh.indexCount, 0);
+            Assert.Greater(data.waterMesh.GetIndices(0).Length, 0);
             Assert.AreEqual(data.waterMesh.vertexCount, data.waterMesh.normals.Length);
             Assert.AreEqual(data.waterMesh.vertexCount, data.waterMesh.uv.Length);
             Assert.AreEqual(data.waterMesh.vertexCount, data.waterMesh.tangents.Length);
@@ -76,8 +76,8 @@ namespace RiverExtension.Tests
             var pts = StraightPoints();
             RiverMeshGenerator.Sample(pts, 0f, true, out Vector3 p0, out _, out float w0);
             RiverMeshGenerator.Sample(pts, 1f, true, out Vector3 p1, out _, out float w1);
-            Assert.AreEqual(pts[0].position, p0, 0.001f);
-            Assert.AreEqual(pts[pts.Count - 1].position, p1, 0.001f);
+            Assert.Less(Vector3.Distance(pts[0].position, p0), 0.001f);
+            Assert.Less(Vector3.Distance(pts[pts.Count - 1].position, p1), 0.001f);
             Assert.AreEqual(4f, w0, 0.001f);
             Assert.AreEqual(4f, w1, 0.001f);
         }
