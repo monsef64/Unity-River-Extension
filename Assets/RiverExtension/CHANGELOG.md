@@ -2,6 +2,12 @@
 
 All notable changes to this package are documented in this file.
 
+## [1.0.1] - 2026-12-13
+
+### Fixed
+
+- Missing `.meta` files caused **every asset to be ignored** when installed from a Git URL: git-URL packages live in the immutable `Library/PackageCache`, where Unity cannot generate meta files, so all files without a committed `.meta` are skipped. All package assets (folders, scripts, asmdefs, shaders, package.json, markdown docs) now ship with committed meta files.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added
