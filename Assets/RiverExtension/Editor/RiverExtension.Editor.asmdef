@@ -1,0 +1,13 @@
+{
+    "name": "RiverExtension.Editor",
+    "rootNamespace": "RiverExtension.Editor",
+    "references": ["RiverExtension.Runtime"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

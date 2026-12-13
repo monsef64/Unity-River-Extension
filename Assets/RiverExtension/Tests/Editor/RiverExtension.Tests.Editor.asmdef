@@ -1,0 +1,14 @@
+{
+    "name": "RiverExtension.Tests.Editor",
+    "rootNamespace": "RiverExtension.Tests",
+    "references": ["RiverExtension.Runtime"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "optionalUnityReferences": ["TestAssemblies"]
+}

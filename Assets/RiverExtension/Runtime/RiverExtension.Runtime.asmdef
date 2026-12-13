@@ -1,0 +1,13 @@
+{
+    "name": "RiverExtension.Runtime",
+    "rootNamespace": "RiverExtension",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
