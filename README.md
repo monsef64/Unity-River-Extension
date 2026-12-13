@@ -15,11 +15,43 @@ A Unity extension that lets designers draw and generate realistic rivers directl
 
 ## Installation
 
-1. Copy the `Assets/RiverExtension` folder into your Unity project's `Assets` folder.
-2. Make sure your project uses the **Built-in Render Pipeline** (Edit > Project Settings > Player / Graphics — no SRP package).
-3. Open `Window > River Creator` and click **Create New River**.
+### Option A — Unity Package Manager (recommended)
 
-No packages or textures are required — the water shader generates its normals procedurally.
+`Window > Package Manager` → **+** → **Add package from git URL…** and paste:
+
+```
+https://github.com/monsef64/Unity-River-Extension.git?path=/Assets/RiverExtension
+```
+
+Or add it directly to `Packages/manifest.json`:
+
+```json
+{
+  "dependencies": {
+    "com.monsef64.river-extension": "https://github.com/monsef64/Unity-River-Extension.git?path=/Assets/RiverExtension"
+  }
+}
+```
+
+Append `#main` (or a release tag such as `#v1.0.0`) to pin a revision.
+
+To run the package's tests, also add to `manifest.json`:
+
+```json
+"testables": ["com.monsef64.river-extension"]
+```
+
+### Option B — manual copy
+
+1. Copy the `Assets/RiverExtension` folder into your Unity project's `Assets` folder.
+2. Open `Window > River Creator` and click **Create New River**.
+
+### Requirements (both options)
+
+- Unity **2022.3+** (tested on Unity 6).
+- **Built-in Render Pipeline only** (Edit > Project Settings — no URP/HDRP packages). The shader uses `GrabPass` and the camera depth texture, which are BRP features.
+
+No extra packages or textures are required — the water shader generates its normals procedurally.
 
 ## Quick start
 
