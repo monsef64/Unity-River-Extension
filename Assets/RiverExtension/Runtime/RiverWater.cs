@@ -3,34 +3,36 @@ using UnityEngine;
 namespace RiverExtension
 {
     /// <summary>
-    /// Runtime helper for the BRP SSR water shader.
+    /// Runtime helper for the lightweight BRP water shader
+    /// (RiverWater.shader).
     ///
-    /// The shader itself does true screen-space reflections by ray-marching
-    /// the reflected ray against the main camera's depth texture and sampling
-    /// the scene colour buffer captured with a GrabPass (see
-    /// RiverWaterSSR.shader). This component supports it by:
-    ///   1. Enabling the depth texture on the main camera (required for SSR
-    ///      ray-marching and shore depth fade).
-    ///   2. Optionally rendering a planar reflection (mirrored camera into a
-    ///      RenderTexture) used as a fallback where the SSR ray misses the
-    ///      screen (e.g. sky). Assigned to _ReflectionTex / _ReflectionMatrix.
+    /// The shader itself is cheap: procedural flow normals, Fresnel, one
+    /// depth sample for the shore fade, and reflections from either the
+    /// planar reflection texture rendered here or a sky gradient. This
+    /// component:
+    ///   1. Enables the depth texture on the main camera (used for the
+    ///      shore depth fade).
+    ///   2. Renders a planar reflection (mirrored camera into a
+    ///      RenderTexture) once per frame and assigns it to the material as
+    ///      _ReflectionTex / _ReflectionMatrix / _UsePlanarReflection.
     ///
     /// Attach it to the same GameObject as a <see cref="RiverSpline"/> (it
     /// finds the water renderer in its children) or directly to the water
     /// mesh object. Built-in Render Pipeline only.
     /// </summary>
-    [AddComponentMenu("River Extension/River Water (SSR)")]
+    [AddComponentMenu("River Extension/River Water")]
     public class RiverWater : MonoBehaviour
     {
         private static readonly int ReflectionTexId = Shader.PropertyToID("_ReflectionTex");
         private static readonly int ReflectionMatrixId = Shader.PropertyToID("_ReflectionMatrix");
+        private static readonly int UsePlanarReflectionId = Shader.PropertyToID("_UsePlanarReflection");
 
-        [Header("SSR")]
-        [Tooltip("Enable the camera depth texture. Required for SSR ray-marching and shore fade.")]
+        [Header("Depth")]
+        [Tooltip("Enable the camera depth texture. Required for the shore depth fade.")]
         public bool enableDepthTexture = true;
 
-        [Header("Planar Reflection Fallback")]
-        [Tooltip("Render a mirrored-camera planar reflection used where the SSR ray misses (sky, screen edges).")]
+        [Header("Planar Reflection")]
+        [Tooltip("Render a mirrored-camera planar reflection each frame (the water's main reflection source; sky gradient when off).")]
         public bool usePlanarReflectionFallback = true;
         [Tooltip("Planar reflection render target size (square). Lower = cheaper.")]
         public int reflectionResolution = 512;
@@ -127,6 +129,13 @@ namespace RiverExtension
 
         private void CleanupReflectionResources()
         {
+            // Fall back to the sky gradient if the reflection goes away.
+            if (cachedRenderer != null)
+            {
+                Material mat = cachedRenderer.material;
+                if (mat != null && mat.HasProperty(UsePlanarReflectionId))
+                    mat.SetFloat(UsePlanarReflectionId, 0f);
+            }
             if (reflectionCamera != null)
             {
                 SafeDestroy(reflectionCamera.gameObject);
@@ -198,6 +207,7 @@ namespace RiverExtension
                     Matrix4x4 proj = reflectionCamera.projectionMatrix;
                     Matrix4x4 view = reflectionCamera.worldToCameraMatrix;
                     mat.SetMatrix(ReflectionMatrixId, proj * view);
+                    mat.SetFloat(UsePlanarReflectionId, 1f);
                 }
             }
         }

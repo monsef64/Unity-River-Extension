@@ -11,10 +11,10 @@ namespace RiverExtension.Editor
         public override void OnInspectorGUI()
         {
             var water = (RiverWater)target;
-            EditorGUILayout.LabelField("River Water (SSR, BRP)", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("River Water (BRP)", EditorStyles.boldLabel);
 
-            bool enableDepth = EditorGUILayout.Toggle("Enable depth texture (SSR)", water.enableDepthTexture);
-            bool usePlanar = EditorGUILayout.Toggle("Planar reflection fallback", water.usePlanarReflectionFallback);
+            bool enableDepth = EditorGUILayout.Toggle("Enable depth texture (shore fade)", water.enableDepthTexture);
+            bool usePlanar = EditorGUILayout.Toggle("Planar reflection", water.usePlanarReflectionFallback);
             int res = EditorGUILayout.IntSlider("Reflection resolution", water.reflectionResolution, 128, 1024);
             float offset = EditorGUILayout.Slider("Water level offset", water.waterLevelOffset, -2f, 2f);
 
@@ -29,8 +29,8 @@ namespace RiverExtension.Editor
             }
 
             EditorGUILayout.HelpBox(
-                "SSR ray-marching needs the main camera depth texture (enabled automatically at runtime). " +
-                "The planar reflection is only a fallback for rays that miss the screen (sky).",
+                "The depth texture powers the shore fade (enabled automatically at runtime). The planar " +
+                "reflection is the water's main reflection source; the sky gradient is used when it is off.",
                 MessageType.Info);
         }
     }

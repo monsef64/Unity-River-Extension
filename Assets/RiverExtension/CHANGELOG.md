@@ -2,6 +2,17 @@
 
 All notable changes to this package are documented in this file.
 
+## [1.1.0] - 2026-12-13
+
+### Changed
+
+- **Replaced the ray-marched SSR water shader with a lightweight one** (`RiverExtension/River Water (BRP)`, file `Shaders/RiverWater.shader`, same asset GUID so existing materials keep working):
+  - Removed: `GrabPass` screen copy, view-space ray-march loop, screen-space refraction, SSR tuning properties.
+  - Reflections now come from the planar reflection rendered by `RiverWater` (mirrored camera), with a sky-gradient fallback.
+  - Per pixel cost: one depth sample (shore fade), six single-octave noise lookups (flow normals), one reflection sample.
+  - `RiverWater` now sets `_UsePlanarReflection` on the material while its reflection is active.
+- Editor labels/help texts updated (no more SSR wording).
+
 ## [1.0.1] - 2026-12-13
 
 ### Fixed

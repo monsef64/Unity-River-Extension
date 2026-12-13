@@ -33,7 +33,7 @@ namespace RiverExtension.Editor
             EditorGUILayout.HelpBox(
                 "1. Click Create New River (or select an existing river).\n" +
                 "2. Drag control points in the Scene view; drag the green handle to change width.\n" +
-                "3. Assign the water material (Create Default Materials) — it uses true SSR via GrabPass + depth texture.",
+                "3. Assign the water material (Create Default Materials) — lightweight BRP water with planar reflections.",
                 MessageType.Info);
 
             if (GUILayout.Button("Create New River", GUILayout.Height(32f)))
@@ -117,7 +117,7 @@ namespace RiverExtension.Editor
             }
             EditorGUILayout.EndHorizontal();
 
-            if (GUILayout.Button("Ensure RiverWater (SSR) Component"))
+            if (GUILayout.Button("Ensure RiverWater Component"))
             {
                 Undo.RecordObject(selectedRiver.gameObject, "Add RiverWater");
                 if (selectedRiver.GetComponent<RiverWater>() == null)
@@ -126,9 +126,9 @@ namespace RiverExtension.Editor
 
             EditorGUILayout.Space();
             EditorGUILayout.HelpBox(
-                "SSR notes (BRP): the water shader ray-marches against the camera depth texture and samples the " +
-                "GrabPass scene colour. Make sure the Main Camera has Depth Texture enabled (RiverWater does this " +
-                "at runtime) and that reflective objects are opaque and rendered before the water.",
+                "Notes (BRP): the water shader is lightweight — no GrabPass, no ray-marching. Reflections come " +
+                "from the planar reflection rendered by RiverWater (sky gradient when disabled), and the shore " +
+                "fade uses the camera depth texture (RiverWater enables it at runtime).",
                 MessageType.Info);
 
             EditorGUILayout.EndScrollView();
