@@ -58,6 +58,8 @@ Shader "RiverExtension/River Water SSR (BRP)"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
+            // Not declared by any include — Unity's own shaders declare it too.
+            UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
 
             sampler2D _GrabTexture;
             sampler2D _ReflectionTex;
@@ -192,9 +194,9 @@ Shader "RiverExtension/River Water SSR (BRP)"
                 bool ssrHit = false;
                 float2 hitUV = screenUV;
 
-                float3 viewPos = mul(unity_WorldToView, float4(i.worldPos, 1.0)).xyz;
-                float3 viewNormal = mul((float3x3)unity_WorldToView, normalWS);
-                float3 viewReflect = mul((float3x3)unity_WorldToView, reflectDir);
+                float3 viewPos = mul(UNITY_MATRIX_V, float4(i.worldPos, 1.0)).xyz;
+                float3 viewNormal = mul((float3x3)UNITY_MATRIX_V, normalWS);
+                float3 viewReflect = mul((float3x3)UNITY_MATRIX_V, reflectDir);
 
                 if (viewReflect.z < 0.0)
                 {
@@ -207,9 +209,9 @@ Shader "RiverExtension/River Water SSR (BRP)"
                         rayPos += viewReflect * stepSize;
                         if (rayPos.z > -0.1) break;
 
-                        float4 clip = mul(unity_ProjectionMatrix, float4(rayPos, 1.0));
-                        if (clip.w <= 0.0) break;
-                        float2 uv = clip.xy / clip.w * 0.5 + 0.5;
+                        float4 rayClip = mul(UNITY_MATRIX_P, float4(rayPos, 1.0));
+                        if (rayClip.w <= 0.0) break;
+                        float2 uv = rayClip.xy / rayClip.w * 0.5 + 0.5;
                         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;
 
                         float sceneD = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, uv));
@@ -222,14 +224,14 @@ Shader "RiverExtension/River Water SSR (BRP)"
                             for (int r = 0; r < 8; r++)
                             {
                                 float3 mid = (lo + hi) * 0.5;
-                                float4 mc = mul(unity_ProjectionMatrix, float4(mid, 1.0));
+                                float4 mc = mul(UNITY_MATRIX_P, float4(mid, 1.0));
                                 if (mc.w <= 0.0) break;
                                 float2 muv = mc.xy / mc.w * 0.5 + 0.5;
                                 float md = LinearEyeDepth(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, muv));
                                 float mray = -mid.z;
                                 if (mray > md) hi = mid; else lo = mid;
                             }
-                            float4 hc = mul(unity_ProjectionMatrix, float4(hi, 1.0));
+                            float4 hc = mul(UNITY_MATRIX_P, float4(hi, 1.0));
                             if (hc.w > 0.0)
                             {
                                 hitUV = hc.xy / hc.w * 0.5 + 0.5;

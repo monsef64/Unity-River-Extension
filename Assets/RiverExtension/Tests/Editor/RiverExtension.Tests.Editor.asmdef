@@ -1,14 +1,24 @@
 {
     "name": "RiverExtension.Tests.Editor",
     "rootNamespace": "RiverExtension.Tests",
-    "references": ["RiverExtension.Runtime"],
-    "includePlatforms": ["Editor"],
+    "references": [
+        "RiverExtension.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "defineConstraints": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
     "versionDefines": [],
-    "noEngineReferences": false,
-    "optionalUnityReferences": ["TestAssemblies"]
+    "noEngineReferences": false
 }

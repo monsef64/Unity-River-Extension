@@ -152,7 +152,10 @@ namespace RiverExtension
             mesh.SetNormals(normals);
             mesh.SetUVs(0, uvs);
             mesh.SetTangents(tangents);
-            mesh.SetIndices(indices.ToArray(), MeshTopology.Triangles, false);
+            // Use the triangles property: SetIndices(bool) overload was removed in
+            // newer Unity versions (replaced by an int submesh overload), while
+            // Mesh.triangles works on every Unity version.
+            mesh.triangles = indices.ToArray();
             mesh.RecalculateBounds();
         }
 
@@ -229,7 +232,10 @@ namespace RiverExtension
             mesh.SetVertices(verts);
             mesh.SetNormals(normals);
             mesh.SetUVs(0, uvs);
-            mesh.SetIndices(indices.ToArray(), MeshTopology.Triangles, false);
+            // Use the triangles property: SetIndices(bool) overload was removed in
+            // newer Unity versions (replaced by an int submesh overload), while
+            // Mesh.triangles works on every Unity version.
+            mesh.triangles = indices.ToArray();
             mesh.RecalculateBounds();
         }
 

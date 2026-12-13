@@ -70,6 +70,15 @@ namespace RiverExtension
             GenerateMesh();
         }
 
+        private void OnEnable()
+        {
+            // Generated meshes are plain in-memory objects and are not saved
+            // with the scene, so rebuild when entering play mode. In edit mode
+            // the rebuild is driven by OnValidate.
+            if (Application.isPlaying && (autoGenerate || WaterMesh == null))
+                GenerateMesh();
+        }
+
         private void OnValidate()
         {
             segmentsPerSegment = Mathf.Max(1, segmentsPerSegment);
@@ -86,9 +95,33 @@ namespace RiverExtension
                     controlPoints[i] = p;
                 }
             }
+#if UNITY_EDITOR
+            // GenerateMesh creates GameObjects, which must not happen inside
+            // OnValidate (it can run during loading / asset import) — defer it
+            // to the next editor tick instead.
+            if (autoGenerate)
+            {
+                editorRegenerateQueued = true;
+                UnityEditor.EditorApplication.delayCall += EditorRegenerateMesh;
+            }
+            else ApplyFlowToMaterial();
+#else
             if (autoGenerate) GenerateMesh();
             else ApplyFlowToMaterial();
+#endif
         }
+
+#if UNITY_EDITOR
+        private bool editorRegenerateQueued;
+
+        private void EditorRegenerateMesh()
+        {
+            if (!editorRegenerateQueued) return;
+            editorRegenerateQueued = false;
+            if (this == null) return; // component destroyed while queued
+            GenerateMesh();
+        }
+#endif
 
         /// <summary>Default gentle S-curve used for new rivers.</summary>
         public static List<RiverControlPoint> DefaultSCurvePoints()
@@ -189,6 +222,9 @@ namespace RiverExtension
         /// <summary>Push flowSpeed into the water material instance.</summary>
         public void ApplyFlowToMaterial()
         {
+            // renderer.material creates an instance; instances made in edit mode
+            // cannot be saved with the scene, so only touch materials in play mode.
+            if (!Application.isPlaying) return;
             if (waterRenderer == null) return;
             // Use the instance so per-river flow does not affect other rivers sharing the material.
             Material mat = waterRenderer.material;
